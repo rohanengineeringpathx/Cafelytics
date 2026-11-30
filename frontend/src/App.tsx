@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Products from "./pages/Products";
-import sales from "./pages/Sales";
-
+import Inventory from "./pages/Inventory";
 
 import {
   IndianRupee,
@@ -66,9 +65,11 @@ function App() {
           </div>
         </header>
 
-        {activePage === "Sales" ? (
-        <Sales />
-        ): activePage === "Products" ? (
+        {activePage === "Inventory" ? (
+          <Inventory />
+        ) : activePage === "Sales" ? (
+          <Sales />
+        ) : activePage === "Products" ? (
             <Products />
 
         ) : activePage === "Overview" ? (

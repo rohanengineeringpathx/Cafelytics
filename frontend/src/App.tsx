@@ -1,5 +1,7 @@
 import { useState } from "react";
+import Products from "./pages/Products";
 import sales from "./pages/Sales";
+
 
 import {
   IndianRupee,
@@ -66,6 +68,9 @@ function App() {
 
         {activePage === "Sales" ? (
         <Sales />
+        ): activePage === "Products" ? (
+            <Products />
+
         ) : activePage === "Overview" ? (
           <>
             <section className="welcome-section">

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import Products from "./pages/Products";
+import Inventory from "./pages/Inventory";
+
 import {
   IndianRupee,
   ShoppingBag,
@@ -25,6 +28,7 @@ import StatCard from "./components/StatCard";
 import { salesData, transactions } from "./data/dashboardData";
 
 import "./App.css";
+import Sales from "./pages/Sales";
 
 function App() {
   const [activePage, setActivePage] = useState("Overview");
@@ -61,7 +65,14 @@ function App() {
           </div>
         </header>
 
-        {activePage === "Overview" ? (
+        {activePage === "Inventory" ? (
+          <Inventory />
+        ) : activePage === "Sales" ? (
+          <Sales />
+        ) : activePage === "Products" ? (
+            <Products />
+
+        ) : activePage === "Overview" ? (
           <>
             <section className="welcome-section">
               <div>

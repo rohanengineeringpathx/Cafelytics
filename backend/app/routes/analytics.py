@@ -1,27 +1,35 @@
-from fastapi import APIRouter
-from app.routes.products import products
-from app.routes.sales import sales
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import func, desc
+
+from app.database import get_db
+from app.models.database_models import Sale, SaleItem, Product
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
 
 @router.get("/dashboard")
-def dashboard_summary():
+def dashboard_summary(db: Session = Depends(get_db)):
 
-    total_revenue = sum(
-        sale["total_amount"] for sale in sales
-    )
+    total_revenue = db.query(
+        func.coalesce(func.sum(Sale.total_amount), 0)
+    ).scalar()
 
-    total_orders = len(sales)
+    total_orders = db.query(
+        func.count(Sale.sale_id)
+    ).scalar()
+
+    total_products = db.query(
+        func.count(Product.product_id)
+    ).scalar()
 
     average_order_value = (
-        total_revenue / total_orders if total_orders else 0
+        float(total_revenue) / total_orders
+        if total_orders else 0
     )
 
-    total_products = len(products)
-
     return {
-        "total_revenue": round(total_revenue, 2),
+        "total_revenue": round(float(total_revenue), 2),
         "total_orders": total_orders,
         "average_order_value": round(average_order_value, 2),
         "total_products": total_products
@@ -29,35 +37,31 @@ def dashboard_summary():
 
 
 @router.get("/best-selling-products")
-def best_selling_products():
+def best_selling_products(db: Session = Depends(get_db)):
 
-    product_sales = {}
-
-    for sale in sales:
-        for item in sale["items"]:
-            name = item["product_name"]
-
-            if name not in product_sales:
-                product_sales[name] = {
-                    "quantity_sold": 0,
-                    "revenue": 0
-                }
-
-            product_sales[name]["quantity_sold"] += item["quantity"]
-            product_sales[name]["revenue"] += (
-                item["quantity"] * item["unit_price"]
-            )
-
-    result = [
-        {
-            "product_name": name,
-            **details
-        }
-        for name, details in product_sales.items()
-    ]
-
-    return sorted(
-        result,
-        key=lambda x: x["quantity_sold"],
-        reverse=True
+    results = (
+        db.query(
+            Product.product_name,
+            func.sum(SaleItem.quantity).label("quantity_sold"),
+            func.sum(SaleItem.subtotal).label("revenue")
+        )
+        .join(
+            SaleItem,
+            Product.product_id == SaleItem.product_id
+        )
+        .group_by(
+            Product.product_id,
+            Product.product_name
+        )
+        .order_by(desc("quantity_sold"))
+        .all()
     )
+
+    return [
+        {
+            "product_name": row.product_name,
+            "quantity_sold": int(row.quantity_sold),
+            "revenue": round(float(row.revenue), 2)
+        }
+        for row in results
+    ]

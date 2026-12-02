@@ -1,0 +1,4 @@
+product_id,product_name,quantity,unit_price,payment_method
+1,Cappuccino,2,120,UPI
+2,Cold Coffee,1,140,Cash
+3,Chocolate Brownie,3,90,Card
